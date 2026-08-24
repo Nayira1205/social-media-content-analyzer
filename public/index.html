@@ -2,15 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Social Media Content Analyzer</title>
+  <title>SocialPostLens</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
-    <h1>Social Media Content Analyzer</h1>
+    <h1>SocialPostLens</h1>
     <p>Upload a post (PDF or image) to extract its text and get engagement suggestions.</p>
 
-    <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" />
+    <div id="dropZone" class="drop-zone">
+      <p><strong>Drag & drop</strong> a PDF or image here, or</p>
+      <button type="button" id="browseBtn">Choose a file</button>
+      <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" hidden />
+      <p class="hint">PDF, PNG, JPG, or WEBP — up to 10MB</p>
+    </div>
 
     <div id="loading" class="hidden">Processing...</div>
     <div id="error" class="hidden"></div>
@@ -19,8 +24,15 @@
       <h2>Extracted Text</h2>
       <pre id="extractedText"></pre>
 
+      <h2>Engagement Score</h2>
+      <div id="scoreSection"></div>
+
       <h2>Suggestions</h2>
       <div id="suggestions"></div>
+
+      <h2>AI-Enhanced Insights</h2>
+      <div id="llmInsights"></div>
+
     </div>
   </div>
 

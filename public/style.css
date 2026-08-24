@@ -1,4 +1,87 @@
-body { font-family: -apple-system, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
-.hidden { display: none; }
-#extractedText { background: #f4f4f4; padding: 12px; border-radius: 6px; white-space: pre-wrap; }
-.suggestion { padding: 10px; margin-bottom: 8px; background: #eef6ff; border-left: 3px solid #3b82f6; border-radius: 4px; }
+body { 
+    font-family: -apple-system, sans-serif; 
+    max-width: 700px; 
+    margin: 40px auto; 
+    padding: 0 20px; 
+}
+.hidden { 
+    display: none; 
+}
+#extractedText { 
+    background: #f4f4f4; 
+    padding: 12px; 
+    border-radius: 6px; 
+    white-space: pre-wrap; 
+}
+.drop-zone { 
+    border: 2px dashed #cbd5e1; 
+    border-radius: 8px; 
+    padding: 32px; 
+    text-align: center; 
+    margin: 16px 0; 
+    transition: border-color 0.15s, 
+    background 0.15s; 
+}
+.drop-zone.drag-active { 
+    border-color: #3b82f6; 
+    background: #eff6ff; 
+}
+.drop-zone button { 
+    padding: 8px 16px; 
+    border: 1px solid #3b82f6; 
+    background: white; 
+    color: #3b82f6; 
+    border-radius: 6px; 
+    cursor: pointer; 
+    font-size: 0.95rem; 
+}
+.drop-zone button:hover { 
+    background: #eff6ff; 
+}
+.drop-zone .hint { 
+    font-size: 0.85rem; 
+    color: #6b7280; 
+    margin-top: 8px; 
+}
+.suggestion { 
+    padding: 10px; 
+    margin-bottom: 8px; 
+    background: #eef6ff; 
+    border-left: 3px solid #3b82f6; 
+    border-radius: 4px; 
+}
+.score-overall { 
+    font-size: 2.5rem; 
+    font-weight: 700; 
+    color: #1d4ed8; 
+}
+.score-overall span { 
+    font-size: 1rem; 
+    font-weight: 400; 
+    color: #6b7280; 
+}
+.score-breakdown { 
+    margin-top: 8px; 
+}
+.score-row { 
+    display: flex; 
+    justify-content: space-between; 
+    padding: 4px 0; 
+    border-bottom: 1px solid #eee; 
+    max-width: 260px; 
+}
+.insight { 
+    padding: 10px; 
+    margin-bottom: 8px; 
+    background: #f5f3ff; 
+    border-left: 3px solid #7c3aed; 
+    border-radius: 4px; 
+}
+.insight.top { 
+    background: #ecfdf5; 
+    border-left-color: #10b981; 
+}
+.muted { 
+    color: #6b7280; 
+    font-style: italic; 
+}

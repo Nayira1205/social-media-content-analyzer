@@ -1,17 +1,61 @@
 const fileInput = document.getElementById('fileInput');
+const dropZone = document.getElementById('dropZone');
+const browseBtn = document.getElementById('browseBtn');
 const loading = document.getElementById('loading');
 const errorBox = document.getElementById('error');
 const results = document.getElementById('results');
 const extractedTextEl = document.getElementById('extractedText');
 const suggestionsEl = document.getElementById('suggestions');
+const llmInsightsEl = document.getElementById('llmInsights');
+const scoreSectionEl = document.getElementById('scoreSection');
 
-fileInput.addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+const ACCEPTED_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // must match server.js MAX_FILE_SIZE
+
+const CATEGORY_LABELS = { hook: 'Hook', length: 'Length', cta: 'Call to action', hashtags: 'Hashtags', tone: 'Tone' };
+
+browseBtn.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+['dragenter', 'dragover'].forEach(evt =>
+  dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.add('drag-active'); })
+);
+['dragleave', 'drop'].forEach(evt =>
+  dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.remove('drag-active'); })
+);
+dropZone.addEventListener('drop', (e) => {
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+});
+
+function validateFile(file) {
+  if (!ACCEPTED_TYPES.includes(file.type)) {
+    return 'Unsupported file type. Please upload a PDF, PNG, JPG, or WEBP.';
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    return `File is too large. Max size is ${MAX_FILE_SIZE / (1024 * 1024)}MB.`;
+  }
+  if (file.size === 0) {
+    return 'This file is empty.';
+  }
+  return null;
+}
+
+async function handleFile(file) {
+  const validationError = validateFile(file);
+  if (validationError) {
+    errorBox.textContent = validationError;
+    errorBox.classList.remove('hidden');
+    results.classList.add('hidden');
+    return;
+  }
 
   errorBox.classList.add('hidden');
   results.classList.add('hidden');
   loading.classList.remove('hidden');
+  loading.textContent = file.type === 'application/pdf' ? 'Extracting text from PDF...' : 'Running OCR on image...';
 
   const formData = new FormData();
   formData.append('file', file);
@@ -22,10 +66,15 @@ fileInput.addEventListener('change', async (e) => {
 
     if (!res.ok) throw new Error(data.error || 'Something went wrong.');
 
+    loading.textContent = 'Analyzing content...';
+
     extractedTextEl.textContent = data.extractedText;
+    renderScore(data.engagement.scores);
     suggestionsEl.innerHTML = data.engagement.suggestions
       .map(s => `<div class="suggestion"><strong>${s.category}:</strong> ${s.suggestion}</div>`)
       .join('') || '<p>No major issues found!</p>';
+
+    renderLlmInsights(data.llmInsights);
 
     results.classList.remove('hidden');
   } catch (err) {
@@ -34,4 +83,29 @@ fileInput.addEventListener('change', async (e) => {
   } finally {
     loading.classList.add('hidden');
   }
-});
+}
+
+function renderScore(scores) {
+  const rows = Object.entries(scores.categories)
+    .map(([key, val]) => `<div class="score-row"><span>${CATEGORY_LABELS[key] || key}</span><span>${val}/20</span></div>`)
+    .join('');
+
+  scoreSectionEl.innerHTML = `
+    <div class="score-overall">${scores.overall}<span>/100</span></div>
+    <div class="score-breakdown">${rows}</div>
+  `;
+}
+
+function renderLlmInsights(insights) {
+  if (!insights) {
+    llmInsightsEl.innerHTML = '<p class="muted">AI insights are temporarily unavailable. You can still use the content analysis and suggestions above.</p>';
+    return;
+  }
+
+  llmInsightsEl.innerHTML = `
+    <div class="insight"><strong>Tone:</strong> ${insights.tone}</div>
+    <div class="insight"><strong>Best-fit platform:</strong> ${insights.platformFit}</div>
+    <div class="insight"><strong>Suggested opener:</strong> ${insights.rewrittenOpener}</div>
+    <div class="insight top"><strong>Top suggestion:</strong> ${insights.topSuggestion}</div>
+  `;
+}
