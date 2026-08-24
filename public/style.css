@@ -1,0 +1,4 @@
+body { font-family: -apple-system, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+.hidden { display: none; }
+#extractedText { background: #f4f4f4; padding: 12px; border-radius: 6px; white-space: pre-wrap; }
+.suggestion { padding: 10px; margin-bottom: 8px; background: #eef6ff; border-left: 3px solid #3b82f6; border-radius: 4px; }

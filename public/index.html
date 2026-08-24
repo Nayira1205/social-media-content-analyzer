@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Social Media Content Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <h1>Social Media Content Analyzer</h1>
+    <p>Upload a post (PDF or image) to extract its text and get engagement suggestions.</p>
+
+    <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" />
+
+    <div id="loading" class="hidden">Processing...</div>
+    <div id="error" class="hidden"></div>
+
+    <div id="results" class="hidden">
+      <h2>Extracted Text</h2>
+      <pre id="extractedText"></pre>
+
+      <h2>Suggestions</h2>
+      <div id="suggestions"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
