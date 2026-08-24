@@ -3,37 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SocialPostLens</title>
+  <title>SocialPostLens — Engagement Readiness Analyzer</title>
+  <meta name="description" content="Upload a post draft and get a transparent, explainable engagement readiness score plus optional AI insights." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='%234338CA' stroke-width='3'/%3E%3Cline x1='20' y1='20' x2='28' y2='28' stroke='%234338CA' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
-    <h1>SocialPostLens</h1>
-    <p>Upload a post (PDF or image) to extract its text and get engagement suggestions.</p>
+    <header class="page-header">
+      <p class="eyebrow">Engagement readiness analyzer</p>
+      <h1>SocialPostLens</h1>
+      <p class="subtitle">Upload a post draft — PDF or image — and get a transparent, rule-based readiness score plus optional AI insights.</p>
+    </header>
 
     <div id="dropZone" class="drop-zone">
-      <p><strong>Drag & drop</strong> a PDF or image here, or</p>
+      <svg class="drop-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 16V4M12 4L7 9M12 4L17 9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="drop-text"><strong>Drag &amp; drop</strong> a PDF or image here, or</p>
       <button type="button" id="browseBtn">Choose a file</button>
       <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" hidden />
       <p class="hint">PDF, PNG, JPG, or WEBP — up to 10MB</p>
     </div>
 
-    <div id="loading" class="hidden">Processing...</div>
-    <div id="error" class="hidden"></div>
+    <div id="loading" class="loading-card hidden">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="loadingText">Processing…</span>
+    </div>
+
+    <div id="error" class="error-card hidden"></div>
 
     <div id="results" class="hidden">
-      <h2>Extracted Text</h2>
-      <pre id="extractedText"></pre>
+      <section class="card">
+        <p class="eyebrow">Raw extracted text</p>
+        <pre id="extractedText"></pre>
+      </section>
 
-      <h2>Engagement Score</h2>
-      <div id="scoreSection"></div>
+      <section class="card">
+        <p class="eyebrow">Engagement readiness score</p>
+        <div id="scoreSection"></div>
+      </section>
 
-      <h2>Suggestions</h2>
-      <div id="suggestions"></div>
+      <section class="card">
+        <p class="eyebrow">Suggestions</p>
+        <div id="suggestions"></div>
+      </section>
 
-      <h2>AI-Enhanced Insights</h2>
-      <div id="llmInsights"></div>
-
+      <section class="card">
+        <p class="eyebrow">AI-enhanced insights</p>
+        <div id="llmInsights"></div>
+      </section>
     </div>
   </div>
 

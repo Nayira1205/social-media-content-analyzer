@@ -2,6 +2,7 @@ const fileInput = document.getElementById('fileInput');
 const dropZone = document.getElementById('dropZone');
 const browseBtn = document.getElementById('browseBtn');
 const loading = document.getElementById('loading');
+const loadingText = document.getElementById('loadingText');
 const errorBox = document.getElementById('error');
 const results = document.getElementById('results');
 const extractedTextEl = document.getElementById('extractedText');
@@ -13,6 +14,14 @@ const ACCEPTED_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/web
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // must match server.js MAX_FILE_SIZE
 
 const CATEGORY_LABELS = { hook: 'Hook', length: 'Length', cta: 'Call to action', hashtags: 'Hashtags', tone: 'Tone' };
+
+// category scores are out of 20, overall is out of 100 — same thresholds scaled 5x
+function tierForScore(value, max) {
+  const pct = value / max;
+  if (pct >= 0.8) return 'tier-good';
+  if (pct >= 0.5) return 'tier-warn';
+  return 'tier-bad';
+}
 
 // Suggestion text embeds the extracted document's own opening line, and LLM insights are
 // derived from that same text — both are rendered via innerHTML below, so they must be
@@ -64,7 +73,7 @@ async function handleFile(file) {
   errorBox.classList.add('hidden');
   results.classList.add('hidden');
   loading.classList.remove('hidden');
-  loading.textContent = file.type === 'application/pdf' ? 'Extracting text from PDF...' : 'Running OCR on image...';
+  loadingText.textContent = file.type === 'application/pdf' ? 'Extracting text from PDF…' : 'Running OCR on image…';
 
   const formData = new FormData();
   formData.append('file', file);
@@ -75,13 +84,13 @@ async function handleFile(file) {
 
     if (!res.ok) throw new Error(data.error || 'Something went wrong.');
 
-    loading.textContent = 'Analyzing content...';
+    loadingText.textContent = 'Analyzing content…';
 
     extractedTextEl.textContent = data.extractedText;
     renderScore(data.engagement.scores);
     suggestionsEl.innerHTML = data.engagement.suggestions
       .map(s => `<div class="suggestion"><strong>${escapeHtml(s.category)}:</strong> ${escapeHtml(s.suggestion)}</div>`)
-      .join('') || '<p>No major issues found!</p>';
+      .join('') || '<p class="muted">No major issues found — this post is in good shape.</p>';
 
     renderLlmInsights(data.llmInsights);
 
@@ -95,12 +104,22 @@ async function handleFile(file) {
 }
 
 function renderScore(scores) {
+  const overallTier = tierForScore(scores.overall, 100);
   const rows = Object.entries(scores.categories)
-    .map(([key, val]) => `<div class="score-row"><span>${CATEGORY_LABELS[key] || key}</span><span>${val}/20</span></div>`)
+    .map(([key, val]) => {
+      const tier = tierForScore(val, 20);
+      const pct = Math.round((val / 20) * 100);
+      return `
+        <div class="score-row">
+          <span class="score-label">${CATEGORY_LABELS[key] || key}</span>
+          <span class="meter"><span class="meter-fill ${tier}" style="width:${pct}%"></span></span>
+          <span class="score-value">${val}/20</span>
+        </div>`;
+    })
     .join('');
 
   scoreSectionEl.innerHTML = `
-    <div class="score-overall">${scores.overall}<span>/100</span></div>
+    <div class="score-overall ${overallTier}">${scores.overall}<span>/100</span></div>
     <div class="score-breakdown">${rows}</div>
   `;
 }
