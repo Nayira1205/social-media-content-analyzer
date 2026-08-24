@@ -78,10 +78,40 @@ function analyzeEngagement(text) {
     });
   }
 
+  const scores = scoreCategories({
+    wordCount, hashtagCount, emojiCount, avgSentenceLength, hasQuestionOpener, hasCTA,
+  });
+
   return {
     metrics: { wordCount, hashtagCount, emojiCount, avgSentenceLength },
     suggestions,
+    scores,
   };
+}
+
+// Each category is worth 20 points. Deductions map directly to the same
+// checks used above for suggestions, so the score and the advice always agree.
+function scoreCategories({ wordCount, hashtagCount, emojiCount, avgSentenceLength, hasQuestionOpener, hasCTA }) {
+  let hook = hasQuestionOpener ? 20 : 12;
+
+  let length = 20;
+  if (wordCount > 220 || wordCount < 15) length = 10;
+  if (wordCount > 400 || wordCount < 5) length = 5;
+
+  let cta = hasCTA ? 20 : 8;
+
+  let hashtags = 20;
+  if (hashtagCount === 0) hashtags = 12;
+  if (hashtagCount > 10) hashtags = 10;
+
+  let tone = 20;
+  if (emojiCount === 0) tone -= 5;
+  if (avgSentenceLength > 25) tone -= 5;
+
+  const categories = { hook, length, cta, hashtags, tone };
+  const overall = Object.values(categories).reduce((sum, v) => sum + v, 0);
+
+  return { overall, categories };
 }
 
 module.exports = { analyzeEngagement };
