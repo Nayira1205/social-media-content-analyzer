@@ -14,6 +14,15 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // must match server.js MAX_FILE_SIZE
 
 const CATEGORY_LABELS = { hook: 'Hook', length: 'Length', cta: 'Call to action', hashtags: 'Hashtags', tone: 'Tone' };
 
+// Suggestion text embeds the extracted document's own opening line, and LLM insights are
+// derived from that same text — both are rendered via innerHTML below, so they must be
+// escaped first to avoid injecting markup from an uploaded file's content.
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = String(str ?? '');
+  return div.innerHTML;
+}
+
 browseBtn.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', (e) => {
   if (e.target.files[0]) handleFile(e.target.files[0]);
@@ -71,7 +80,7 @@ async function handleFile(file) {
     extractedTextEl.textContent = data.extractedText;
     renderScore(data.engagement.scores);
     suggestionsEl.innerHTML = data.engagement.suggestions
-      .map(s => `<div class="suggestion"><strong>${s.category}:</strong> ${s.suggestion}</div>`)
+      .map(s => `<div class="suggestion"><strong>${escapeHtml(s.category)}:</strong> ${escapeHtml(s.suggestion)}</div>`)
       .join('') || '<p>No major issues found!</p>';
 
     renderLlmInsights(data.llmInsights);
@@ -103,9 +112,9 @@ function renderLlmInsights(insights) {
   }
 
   llmInsightsEl.innerHTML = `
-    <div class="insight"><strong>Tone:</strong> ${insights.tone}</div>
-    <div class="insight"><strong>Best-fit platform:</strong> ${insights.platformFit}</div>
-    <div class="insight"><strong>Suggested opener:</strong> ${insights.rewrittenOpener}</div>
-    <div class="insight top"><strong>Top suggestion:</strong> ${insights.topSuggestion}</div>
+    <div class="insight"><strong>Tone:</strong> ${escapeHtml(insights.tone)}</div>
+    <div class="insight"><strong>Best-fit platform:</strong> ${escapeHtml(insights.platformFit)}</div>
+    <div class="insight"><strong>Suggested opener:</strong> ${escapeHtml(insights.rewrittenOpener)}</div>
+    <div class="insight top"><strong>Top suggestion:</strong> ${escapeHtml(insights.topSuggestion)}</div>
   `;
 }
