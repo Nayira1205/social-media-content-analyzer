@@ -13,6 +13,32 @@ a clear call-to-action, or the right length. SocialPostLens takes a draft (even 
 photo of handwritten/printed notes) and extracts the text, scores it against a small set
 of explainable engagement criteria, and suggests concrete improvements.
 
+## APPROACH
+
+SocialPostLens lets users upload a social post draft as a PDF or image and get engagement suggestions on it. For PDFs, I extract text directly with pdf-parse since the text layer already exists. For images, I run OCR using tesseract.js in the Node backend.
+ 
+Once text is extracted, I score it out of 100 across five explainable categories — Hook, Length, CTA, Hashtags, and Tone — using simple rule-based checks like question openers, CTA keywords, hashtag count, sentence length, and emoji presence. Every point lost maps to a suggestion shown to the user, so the score isn't a black box.
+ 
+As an optional layer, I call the Groq API from the backend for AI insights: tone, best-fit platform, a rewritten opener, and a top suggestion. The key stays server-side only. If the call fails or is rate-limited, it returns null and the frontend shows a fallback message — the core analyzer keeps working regardless.
+ 
+I validate file type and size (10MB limit) on both client and server, and handle edge cases like empty files or images with no readable text, returning clear messages instead of stack traces.
+ 
+The stack is Node/Express with plain HTML/CSS/JS on the frontend, kept small and dependency-light on purpose.
+ 
+## Why I built it this way
+ 
+The brief asked for PDF + OCR upload, some kind of analysis, and optional AI. I didn't
+want to just print "analysis complete" with no real reasoning, so I built the scoring
+around a handful of checks I could actually explain — things like whether the post opens
+with a question, whether it has a call-to-action word, hashtag count, sentence length,
+etc. Every point the score loses maps to one of the suggestions shown below it, so
+there's no "black box" number.
+ 
+The AI part (Groq) is layered on top of that, not instead of it. If the Groq call fails,
+times out, or hits a rate limit, the rest of the app still works fine — you just don't
+get the AI section.
+
+
 ## Features
 
 - Upload a PDF or image (PNG/JPG/WEBP) via drag-and-drop or file picker
