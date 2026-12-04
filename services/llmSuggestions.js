@@ -3,8 +3,7 @@ const { parseInsights } = require('./insightValidator');
 
 const GROQ_TIMEOUT_MS = 10_000; // fail fast so a slow/hanging Groq call never blocks the core analysis response
 
-async function getLlmInsights(text) {
-  const apiKey = process.env.GROQ_API_KEY;
+async function getLlmInsights(text, { fetchImpl = fetch, apiKey = process.env.GROQ_API_KEY } = {}) {
   if (!apiKey) {
     console.log('Groq key not set — skipping LLM insights (core analysis continues).');
     return null;
@@ -21,7 +20,7 @@ Post:
   const timeout = setTimeout(() => controller.abort(), GROQ_TIMEOUT_MS);
 
   try {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const res = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
