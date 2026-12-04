@@ -1,4 +1,5 @@
 const fetch = require('node-fetch');
+const { parseInsights } = require('./insightValidator');
 
 const GROQ_TIMEOUT_MS = 10_000; // fail fast so a slow/hanging Groq call never blocks the core analysis response
 
@@ -36,24 +37,17 @@ Post:
     });
 
     if (!res.ok) {
-      const errorBody = await res.text();
-      console.error(`Groq API error (status ${res.status}):`, errorBody);
+      console.error(`Groq API error (status ${res.status}).`);
       return null;
     }
 
     const data = await res.json();
-    const raw = data?.choices?.[0]?.message?.content?.trim();
-    if (!raw) {
-      console.error('Groq response had no content:', JSON.stringify(data));
+    const result = parseInsights(data?.choices?.[0]?.message?.content);
+    if (!result.valid) {
+      console.error('Groq insights rejected:', result.errors.join('; '));
       return null;
     }
-
-    try {
-      return JSON.parse(raw.replace(/```json|```/g, '').trim());
-    } catch (parseErr) {
-      console.error('Groq response was not valid JSON:', parseErr.message, '| raw:', raw.slice(0, 200));
-      return null;
-    }
+    return result.value;
   } catch (err) {
     if (err.name === 'AbortError') {
       console.error(`LLM insights timed out after ${GROQ_TIMEOUT_MS}ms.`);
