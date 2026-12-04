@@ -41,4 +41,21 @@ function validateInsights(candidate) {
   return { valid: true, value, errors: [] };
 }
 
-module.exports = { validateInsights, REQUIRED_FIELDS, MAX_LENGTHS };
+// Turns the raw text from the model into validated insights. Never throws.
+// Error messages describe the problem only; they never echo the model's text.
+function parseInsights(rawContent) {
+  if (typeof rawContent !== 'string' || !rawContent.trim()) {
+    return { valid: false, value: null, errors: ['response content is empty'] };
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(rawContent.replace(/```json|```/g, '').trim());
+  } catch {
+    return { valid: false, value: null, errors: ['response is not valid JSON'] };
+  }
+
+  return validateInsights(parsed);
+}
+
+module.exports = { validateInsights, parseInsights, REQUIRED_FIELDS, MAX_LENGTHS };
