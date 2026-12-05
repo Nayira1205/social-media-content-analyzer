@@ -61,3 +61,8 @@ test('whitespace-only differences do not change the score', () => {
   assert.deepEqual(after.scores, before.scores);
   assert.deepEqual(after.metrics, before.metrics);
 });
+
+test('preserves URLs, including query strings, fragments and underscores', () => {
+    const withUrl = 'Read more: https://example.com/a_b?x=1&y=2#top and www.site.org/path_name\nDM @sam_k #news_today';
+    assert.equal(cleanText(withUrl), withUrl);
+  });
