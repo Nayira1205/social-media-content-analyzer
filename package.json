@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "eval": "node eval/run-eval.js"
   },
   "keywords": [],
   "author": "",
