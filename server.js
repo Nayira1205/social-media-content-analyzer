@@ -5,6 +5,8 @@ const multer = require('multer');
 const { extractFromPdf } = require('./services/pdfExtractor');
 const { recognizeImageBuffer } = require('./services/ocrExtractor');
 const { analyzeEngagement } = require('./services/engagementAnalyzer');
+const { cleanText } = require('./services/textCleaner');
+const { assessOcrQuality } = require('./services/ocrQuality');
 const { getLlmInsights } = require('./services/llmSuggestions');
 
 const app = express();
@@ -23,23 +25,34 @@ app.post('/api/analyze', upload.single('file'), async (req, res) => {
   try {
     let extractedText;
     let pageCount = 1;
+    let ocr = null; // set only for image uploads
 
     if (req.file.mimetype === 'application/pdf') {
       const result = await extractFromPdf(req.file.buffer);
       extractedText = result.text;
       pageCount = result.pageCount;
     } else if (['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(req.file.mimetype)) {
-      extractedText = await recognizeImageBuffer(req.file.buffer);
+      ocr = await recognizeImageBuffer(req.file.buffer);
+      extractedText = ocr.text;
     } else {
       return res.status(415).json({ error: `Unsupported file type: ${req.file.mimetype}` });
     }
 
-    if (!extractedText || !extractedText.trim()) {
+    extractedText = cleanText(extractedText); // tidy whitespace/control chars; keeps emojis, #, @, newlines
+
+    if (!extractedText) {
       return res.status(422).json({ error: 'No readable text was found in this file. Try a clearer scan or a text-based PDF.' });
     }
 
     const engagement = analyzeEngagement(extractedText);
-
+    const warnings = [];
+    if (ocr) {
+      const quality = assessOcrQuality({ text: extractedText, confidence: ocr.confidence });
+      if (quality.lowQuality) {
+        console.warn('OCR quality warning:', quality.reasons.join('; '));
+        warnings.push('The text extracted from this image may be inaccurate. Please double-check it before relying on the results.');
+      }
+    }
     const llmInsights = await getLlmInsights(extractedText);
 
     res.json({
@@ -47,7 +60,9 @@ app.post('/api/analyze', upload.single('file'), async (req, res) => {
       extractedText,
       pageCount,
       engagement,
-      llmInsights,
+      llmInsights,     
+      warnings,
+
     });
   } catch (err) {
     console.error(err);
