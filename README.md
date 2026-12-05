@@ -97,7 +97,7 @@ Once text is extracted (from either path), the same `engagementAnalyzer.js` logi
 it — the app doesn't know or care whether the text came from a PDF or an image.
 
 **Scoring:** each of the 5 categories starts at 20 points and loses points for specific,
-named issues (e.g. no question in the opening line, no CTA keyword found,0 or more
+named issues (e.g. no question in the opening line, no CTA keyword found, 0 or more
 than 10 hashtags, no emoji, long sentences). The same flags that reduce a score also generate the
 suggestion text, so the score is never a "black box" — every point lost has a matching
 explanation shown to the user.
@@ -191,8 +191,7 @@ Checked locally on macOS with Docker 27.3.1 (Docker Desktop): the image builds, 
       "suggestions": [{ "category": "Tone", "suggestion": "..." }],
       "scores": { "overall": 95, "categories": { "hook": 20, "length": 20, "cta": 20, "hashtags": 20, "tone": 15 } }
     },
-        "llmInsights": { "tone": "...", "platformFit": "...", "rewrittenOpener": "..", "topSuggestion": "..." 
-        },
+        "llmInsights": { "tone": "...", "platformFit": "...", "rewrittenOpener": "...", "topSuggestion": "..." },
         "warnings": []
   }
   ```
