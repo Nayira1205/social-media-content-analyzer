@@ -1,0 +1,58 @@
+[
+    {
+      "id": "short-post",
+      "category": "short post",
+      "source": "text",
+      "text": "Monday mood: coffee first, emails later ☕",
+      "notes": "Very short caption with one emoji."
+    },
+    {
+      "id": "linkedin-long",
+      "category": "longer LinkedIn-style post",
+      "source": "text",
+      "text": "Last quarter our small team shipped a feature that nobody asked for, and it became the most used part of the product.\n\nWe noticed that customers kept exporting their data to spreadsheets just to build the same three charts. Instead of arguing about priorities, we spent two weeks building a simple dashboard that did exactly that. No fancy settings, no configuration screens.\n\nThe lesson for me: watch what people do, not only what they say in surveys. The workaround is often the roadmap.\n\nWhat is the most useful thing you built after watching users struggle? Share your story below.\n\n#productmanagement #startups #leadership",
+      "notes": "Professional tone, several paragraphs, a CTA and hashtags at the end."
+    },
+    {
+      "id": "emoji-hashtags",
+      "category": "emojis and hashtags",
+      "source": "text",
+      "text": "Weekend vibes 🌴☀️ Beach, books, and zero alarms 😎 Tag a friend who needs this! #weekend #relax #travel #beachlife #goodvibes",
+      "notes": "Several emojis plus five hashtags."
+    },
+    {
+      "id": "mentions",
+      "category": "@mentions",
+      "source": "text",
+      "text": "Huge thanks to @riya_codes and @dev.sam for helping me ship v1.0 today! 🚀 Who else is building in public? Reply with what you are working on. #buildinpublic #webdev",
+      "notes": "Mentions containing an underscore and a dot."
+    },
+    {
+      "id": "noisy-ocr",
+      "category": "noisy OCR-like text",
+      "source": "ocr-like",
+      "text": "Are y0u maklng th3se mistakes w1th y0ur m0rning rout1ne ? | Most peopIe sk1p the 0ne hab1t that actualIy changes thelr day . ~ Start smaII , stay consistent . # productivity # habits",
+      "notes": "Hand-made imitation of OCR errors: digits for letters, stray symbols, broken hashtags."
+    },
+    {
+      "id": "punctuation",
+      "category": "heavy punctuation",
+      "source": "text",
+      "text": "Wait... what?! You're telling me it's NOT a bug — it's a feature?! (I can't even.) Fine; ship it, I guess; but we're writing docs: \"proper\" ones, with examples/FAQs — no excuses!",
+      "notes": "Ellipsis, dashes, quotes, parentheses, semicolons, slashes."
+    },
+    {
+      "id": "missing-cta",
+      "category": "missing call to action",
+      "source": "text",
+      "text": "Our team finished migrating the billing service to the new queue last week. Average processing time dropped from 4.2 seconds to 1.1 seconds, and failed retries are down by 63 percent. The biggest win was batching writes instead of sending one message per invoice.",
+      "notes": "Informational statement with no question, no CTA and no hashtags. Numbers are made up."
+    },
+    {
+      "id": "multi-paragraph",
+      "category": "multiple paragraphs",
+      "source": "text",
+      "text": "Three things I wish I knew before my first internship:\n\n1. Ask questions early. Nobody expects you to know everything.\n\n2. Write things down. Future you will be grateful.\n\n3. Say yes to small tasks. They often turn into big ones.\n\nWhat would you add to the list? Drop it in the comments!\n\n#internship #careeradvice #students",
+      "notes": "Numbered list separated by blank lines, a question CTA and hashtags."
+    }
+  ]
