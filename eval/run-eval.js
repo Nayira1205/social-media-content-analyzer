@@ -5,8 +5,14 @@ const { cleanText } = require('../services/textCleaner');
 const { analyzeEngagement } = require('../services/engagementAnalyzer');
 const { getLlmInsights } = require('../services/llmSuggestions');
 
-if (process.argv.slice(2).includes('--live')) {
-  console.error('--live is not available in this version yet.');
+const fs = require('node:fs');
+
+const argv = process.argv.slice(2);
+const LIVE = argv.includes('--live'); // real Groq calls; without it everything is mocked
+const outIndex = argv.indexOf('--out');
+const OUT_PATH = outIndex !== -1 ? argv[outIndex + 1] : null;
+if (outIndex !== -1 && (!OUT_PATH || OUT_PATH.startsWith('--'))) {
+  console.error('--out needs a file path, e.g. --out eval/report-live.md');
   process.exit(1);
 }
 
@@ -101,7 +107,7 @@ async function measureLlmCall(text, options) {
       detail = reason;
     }
   }
-  return { outcome, detail, attempts: info.attempts, latencyMs };
+  return { outcome, detail, attempts: info.attempts, latencyMs, insights: result };
 }
 
 const median = (values) => {
