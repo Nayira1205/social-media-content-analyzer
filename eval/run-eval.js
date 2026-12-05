@@ -1,5 +1,5 @@
-// Lightweight evaluation of the LLM step. MOCK mode only for now: no network, no Groq.
-// Run with: npm run eval
+// Lightweight evaluation of the LLM step. MOCK mode by default (no network, no Groq); --live uses the real API.
+// Run with: npm run eval   |   live: node eval/run-eval.js --live --out eval/report-live.md
 const samples = require('./samples.json');
 const { cleanText } = require('../services/textCleaner');
 const { analyzeEngagement } = require('../services/engagementAnalyzer');
@@ -116,42 +116,121 @@ const median = (values) => {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
 
-// ---------- run ----------
-async function main() {
-  const rows = [];
-  for (const sample of samples) {
-    const cleaned = cleanText(sample.text);
-    const ruleScore = analyzeEngagement(cleaned).scores.overall;
-    const scenario = MOCK_SCENARIOS[sample.id];
-    const llm = await measureLlmCall(cleaned, {
-      apiKey: 'mock-key',
-      fetchImpl: makeStubFetch(scenario ? scenario() : []),
-      sleep: async () => {}, // no real waiting between retry attempts
-    });
-    rows.push({ sample, ruleScore, ...llm });
-  }
+// ---------- live mode ----------
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function prepareLive() {
+  require('dotenv').config({ quiet: true }); // loads GROQ_API_KEY from .env; the key is never printed
+  if (!process.env.GROQ_API_KEY) {
+    console.error('GROQ_API_KEY is not set (check your .env). Live evaluation cancelled.');
+    process.exit(1);
+  }
+  console.error('WARNING: LIVE MODE. This sends the synthetic sample posts to the real Groq API');
+  console.error(`using your configured key: ${samples.length} requests, up to ${samples.length * 2} if retries trigger.`);
+  console.error('It may consume quota. Press Ctrl+C within 5 seconds to cancel.');
+  await pause(5000);
+}
+
+// ---------- report ----------
+const oneLine = (text) => String(text).replace(/\s+/g, ' ').trim();
+
+function renderReport(rows) {
   const valid = rows.filter((r) => r.outcome === 'valid').length;
   const counts = {};
   rows.forEach((r) => { counts[r.outcome] = (counts[r.outcome] || 0) + 1; });
   const latencies = rows.map((r) => r.latencyMs);
   const fmt = (n) => n.toFixed(1);
+  const lines = [];
+  const add = (line = '') => lines.push(line);
 
-  console.log('# Evaluation run: MOCK mode\n');
-  console.log('> MOCK MODE: no network and no Groq call. The LLM replies are scripted fakes, so the');
-  console.log('> counts and latencies below describe this test harness, NOT the model.\n');
-  console.log('| id | category | rule-based score | LLM outcome | attempts | latency (ms) |');
-  console.log('|---|---|---|---|---|---|');
+  add(`# SocialPostLens LLM evaluation: ${LIVE ? 'LIVE' : 'MOCK'} run`);
+  add();
+  add(`- Date: ${new Date().toISOString().slice(0, 10)}`);
+  add(`- Node: ${process.version}`);
+  add(`- Samples: ${rows.length} synthetic posts from eval/samples.json, one run each`);
+  if (LIVE) {
+    add('- Model: as configured in services/llmSuggestions.js (real Groq API)');
+  } else {
+    add();
+    add('> MOCK MODE: no network and no Groq call. The LLM replies are scripted fakes, so the');
+    add('> counts and latencies below describe this test harness, NOT the model.');
+  }
+  add();
+  add('| id | category | rule-based score | LLM outcome | attempts | latency (ms) |');
+  add('|---|---|---|---|---|---|');
   for (const r of rows) {
     const outcome = r.detail ? `${r.outcome} (${r.detail})` : r.outcome;
-    console.log(`| ${r.sample.id} | ${r.sample.category} | ${r.ruleScore} | ${outcome} | ${r.attempts} | ${fmt(r.latencyMs)} |`);
+    add(`| ${r.sample.id} | ${r.sample.category} | ${r.ruleScore} | ${outcome} | ${r.attempts} | ${fmt(r.latencyMs)} |`);
   }
-  console.log('\n## Machine-checkable results');
-  console.log(`- Schema-valid LLM outputs: ${valid}/${rows.length} (${((valid / rows.length) * 100).toFixed(1)}%). This measures format validity, not answer quality or "AI accuracy".`);
-  console.log(`- Outcomes: ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(', ')}`);
-  console.log(`- Latency (mock stub, not model latency): median ${fmt(median(latencies))} ms, max ${fmt(Math.max(...latencies))} ms`);
-  console.log('\n## Human relevance review');
-  console.log('- Not part of this run. Subjective quality can only be judged by reading real model outputs.');
+
+  add();
+  add('## Machine-checkable results');
+  add(`- Schema-valid LLM outputs: ${valid}/${rows.length} (${((valid / rows.length) * 100).toFixed(1)}%). This measures format validity, not answer quality or "AI accuracy".`);
+  add(`- Outcomes: ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(', ')}`);
+  add(`- Latency ${LIVE ? '(includes the retry wait when attempts = 2)' : '(mock stub, not model latency)'}: min ${fmt(Math.min(...latencies))} ms, median ${fmt(median(latencies))} ms, max ${fmt(Math.max(...latencies))} ms`);
+
+  add();
+  add('## Limitations');
+  add('- Only 8 synthetic posts and a single run each, so this is a smoke test, not a benchmark.');
+  add('- Latency depends on network conditions and Groq load at the time of the run.');
+  add('- Schema validity says nothing about whether the advice is good.');
+
+  add();
+  add('## Human relevance review');
+  if (!LIVE) {
+    add('- Not part of this run. Subjective quality can only be judged by reading real model outputs.');
+  } else {
+    add('This part is subjective and filled in by hand. Nothing below is computed.');
+    add();
+    for (const r of rows.filter((row) => row.insights)) {
+      add(`### ${r.sample.id} (${r.sample.category})`);
+      add(`- Tone: ${oneLine(r.insights.tone)}`);
+      add(`- Best-fit platform: ${oneLine(r.insights.platformFit)}`);
+      add(`- Suggested opener: ${oneLine(r.insights.rewrittenOpener)}`);
+      add(`- Top suggestion: ${oneLine(r.insights.topSuggestion)}`);
+      add();
+    }
+    add('Scores: 1 = poor, 5 = very good. Fill in after reading the outputs above.');
+    add();
+    add('| id | tone fits the post | platform advice sensible | opener improves the original | suggestion actionable | notes |');
+    add('|---|---|---|---|---|---|');
+    for (const r of rows) add(`| ${r.sample.id} | | | | | |`);
+  }
+  return lines.join('\n');
+}
+
+// ---------- run ----------
+async function main() {
+  if (LIVE) await prepareLive();
+
+  const rows = [];
+  for (const sample of samples) {
+    const cleaned = cleanText(sample.text);
+    const ruleScore = analyzeEngagement(cleaned).scores.overall;
+    const options = LIVE
+      ? { apiKey: process.env.GROQ_API_KEY, fetchImpl: require('node-fetch') }
+      : {
+        apiKey: 'mock-key',
+        fetchImpl: makeStubFetch(MOCK_SCENARIOS[sample.id] ? MOCK_SCENARIOS[sample.id]() : []),
+        sleep: async () => {}, // no real waiting between retry attempts
+      };
+    const llm = await measureLlmCall(cleaned, options);
+    rows.push({ sample, ruleScore, ...llm });
+    if (LIVE) process.stderr.write(`  ${sample.id}: ${llm.outcome}\n`);
+  }
+
+  const report = renderReport(rows);
+  console.log(report);
+
+  if (OUT_PATH) {
+    try {
+      fs.writeFileSync(OUT_PATH, `${report}\n`, { flag: 'wx' }); // 'wx' = never overwrite an existing report
+      console.error(`Report written to ${OUT_PATH}`);
+    } catch (err) {
+      console.error(`Could not write ${OUT_PATH}: ${err.code === 'EEXIST' ? 'file already exists (not overwritten)' : err.message}`);
+      process.exitCode = 1;
+    }
+  }
 }
 
 main().catch((err) => {
