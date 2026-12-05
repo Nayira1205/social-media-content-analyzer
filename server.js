@@ -5,6 +5,7 @@ const multer = require('multer');
 const { extractFromPdf } = require('./services/pdfExtractor');
 const { recognizeImageBuffer } = require('./services/ocrExtractor');
 const { analyzeEngagement } = require('./services/engagementAnalyzer');
+const { cleanText } = require('./services/textCleaner');
 const { getLlmInsights } = require('./services/llmSuggestions');
 
 const app = express();
@@ -34,7 +35,9 @@ app.post('/api/analyze', upload.single('file'), async (req, res) => {
       return res.status(415).json({ error: `Unsupported file type: ${req.file.mimetype}` });
     }
 
-    if (!extractedText || !extractedText.trim()) {
+    extractedText = cleanText(extractedText); // tidy whitespace/control chars; keeps emojis, #, @, newlines
+
+    if (!extractedText) {
       return res.status(422).json({ error: 'No readable text was found in this file. Try a clearer scan or a text-based PDF.' });
     }
 
