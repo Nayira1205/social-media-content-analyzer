@@ -188,3 +188,8 @@
     .card { padding: 16px; }
     .score-row .score-label { width: 78px; font-size: 0.78rem; }
   }
+
+/* Ensure the loading indicator stays hidden after analysis completes. */
+.loading-card.hidden {
+    display: none;
+}
