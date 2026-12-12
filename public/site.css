@@ -1,0 +1,159 @@
+/* SocialPostLens site pages: loaded after style.css */
+
+/* Utility: must always win over component display rules (fixes the loading banner staying visible) */
+.hidden { display: none !important; }
+
+/* Skip link for keyboard users */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 8px;
+  z-index: 10;
+}
+.skip-link:focus { left: 8px; }
+
+/* Navigation */
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+}
+.brand { font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
+.nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.nav-links a {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 4px 2px;
+  border-bottom: 2px solid transparent;
+}
+.nav-links a:hover { border-bottom-color: var(--accent); }
+.nav-links a[aria-current="page"] { border-bottom-color: var(--accent); font-weight: 700; }
+.brand:focus-visible,
+.nav-links a:focus-visible,
+.btn:focus-visible,
+.site-footer a:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 3px; border-radius: 4px; }
+
+/* Wider layout for the marketing pages */
+body.site { max-width: 1040px; }
+body.site h1 { letter-spacing: -0.02em; }
+
+/* Buttons (links styled as buttons) */
+.btn {
+  display: inline-block;
+  background: var(--accent-hover);
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid var(--accent-hover);
+}
+.btn:hover { background: #231c82; border-color: #231c82; }
+.btn-secondary { background: transparent; color: var(--text); border-color: var(--text); }
+.btn-secondary:hover { background: rgba(255, 255, 255, 0.45); border-color: var(--text); }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+
+/* Hero */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 36px;
+  align-items: center;
+  padding: 24px 0 12px;
+}
+.hero h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.1; margin: 0 0 14px; }
+.lead { font-size: 1.1rem; color: hsl(0, 0%, 12%); max-width: 46ch; margin: 0; }
+
+/* White panels */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(30, 27, 90, 0.12);
+}
+.panel .eyebrow { margin-bottom: 10px; }
+.panel-note { color: var(--text-muted); font-size: 0.85rem; margin: 12px 0 0; }
+
+/* Example score card */
+.score { margin: 0 0 12px; }
+.score-num { font-size: 3rem; font-weight: 800; color: var(--good); line-height: 1; }
+.score-max { color: var(--text-muted); font-family: var(--font-mono); margin-left: 4px; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bars li { display: grid; grid-template-columns: 110px 1fr 52px; gap: 10px; align-items: center; font-size: 0.9rem; }
+.bars .bar { height: 8px; border-radius: 999px; background: #EEEEF1; overflow: hidden; }
+.bars .bar i { display: block; height: 100%; background: var(--accent-hover); border-radius: 999px; }
+.bars .val { font-family: var(--font-mono); color: var(--text-muted); text-align: right; }
+
+/* Sections */
+.section { margin: 56px 0; }
+.section h2 { font-size: 1.6rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+.section-sub { margin: 0 0 20px; color: hsl(0, 0%, 12%); max-width: 60ch; }
+
+/* Steps */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; padding: 0; margin: 0; }
+.step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent-hover); font-weight: 800; margin-bottom: 8px;
+}
+.step h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.step p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+
+/* Feature rows */
+.feature { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; margin: 44px 0; }
+.feature.reverse .feature-text { order: 2; }
+.feature h3 { font-size: 1.3rem; margin: 0 0 8px; }
+.feature p { margin: 0; max-width: 46ch; color: hsl(0, 0%, 12%); }
+.sample-line { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; margin: 0 0 10px; font-size: 0.95rem; }
+.sample-line strong { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-hover); margin-bottom: 2px; }
+.mono-block { font-family: var(--font-mono); font-size: 0.85rem; background: #F6F6F7; border-radius: 8px; padding: 12px; margin: 0; white-space: pre-wrap; }
+
+/* Honest limits */
+.limits { background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 14px; padding: 22px; }
+.limits ul { margin: 8px 0 12px; padding-left: 20px; }
+.limits li { margin: 6px 0; }
+
+/* Closing call to action */
+.cta-band { text-align: center; padding: 36px 20px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+.cta-band h2 { margin: 0 0 8px; }
+.cta-band p { margin: 0 0 18px; color: var(--text-muted); }
+
+/* About page text */
+.prose { max-width: 72ch; }
+.prose h2 { font-size: 1.4rem; margin: 40px 0 8px; scroll-margin-top: 16px; }
+.prose p, .prose li { color: hsl(0, 0%, 10%); }
+.prose ul, .prose ol { padding-left: 22px; }
+.prose li { margin: 6px 0; }
+.prose dl { margin: 0; display: grid; gap: 10px; }
+.prose dt { font-weight: 700; }
+.prose dd { margin: 0 0 4px; }
+.prose a { color: var(--accent-hover); font-weight: 600; }
+
+/* Footer */
+.site-footer {
+  margin-top: 64px; padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-size: 0.9rem; color: hsl(0, 0%, 12%);
+}
+.site-footer nav { display: flex; gap: 16px; flex-wrap: wrap; }
+.site-footer a { color: hsl(0, 0%, 8%); }
+
+/* Small screens */
+@media (max-width: 760px) {
+  .hero-grid, .feature { grid-template-columns: 1fr; gap: 22px; }
+  .feature.reverse .feature-text { order: 0; }
+  .steps { grid-template-columns: 1fr; }
+  .bars li { grid-template-columns: 92px 1fr 48px; }
+}
