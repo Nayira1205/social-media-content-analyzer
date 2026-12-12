@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About — SocialPostLens</title>
+  <meta name="description" content="How SocialPostLens extracts text, scores a post, handles your data, and what its limitations are." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='%234338CA' stroke-width='3'/%3E%3Cline x1='20' y1='20' x2='28' y2='28' stroke='%234338CA' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body class="site">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="/">SocialPostLens</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/analyze.html">Analyze</a>
+      <a href="/about.html" aria-current="page">About</a>
+    </div>
+  </nav>
+
+  <main id="main" class="prose">
+    <p class="eyebrow">About</p>
+    <h1>How SocialPostLens works</h1>
+    <p>SocialPostLens is a student project that checks a social media post draft before you publish it. It extracts the text from a PDF or an image, scores it with transparent rules, and can add AI suggestions.</p>
+
+    <h2 id="pipeline">What happens to your file</h2>
+    <ol>
+      <li>You upload a PDF, PNG, JPG or WEBP file (up to 10 MB).</li>
+      <li>Text is extracted: read directly from PDFs, or recognised from images with OCR (Tesseract).</li>
+      <li>The text is tidied: extra spaces and blank lines are reduced, while hashtags, mentions, emojis and line breaks are kept.</li>
+      <li>The rule-based score and suggestions are calculated.</li>
+      <li>If AI is available, the text is sent to a language model through the Groq API for tone, platform and wording ideas. The reply is checked for the expected format before it is shown.</li>
+    </ol>
+
+    <h2 id="score">How the score works</h2>
+    <p>The score is out of 100: five categories, each worth up to 20 points.</p>
+    <dl>
+      <dt>Hook</dt>
+      <dd>20 points if the first sentence is a question, otherwise 12.</dd>
+      <dt>Length</dt>
+      <dd>20 points for 15 to 220 words, 10 points outside that range, and 5 points for fewer than 5 or more than 400 words.</dd>
+      <dt>Call to action</dt>
+      <dd>20 points if the text contains a call-to-action phrase such as "comment", "share", "follow" or "learn more", otherwise 8.</dd>
+      <dt>Hashtags</dt>
+      <dd>20 points normally, 12 with no hashtags, and 10 with more than 10.</dd>
+      <dt>Tone</dt>
+      <dd>20 points, minus 5 if there are no emojis and minus 5 if sentences average more than 25 words.</dd>
+    </dl>
+    <p>Each lost point has a matching suggestion, so the score is never a black box.</p>
+
+    <h2 id="privacy">Your data</h2>
+    <ul>
+      <li>Uploaded files are handled in memory. The app does not write them to disk.</li>
+      <li>When AI is enabled, the first 3,000 characters of the extracted text are sent to Groq to generate suggestions. Do not upload anything you would not want sent to a third-party AI service.</li>
+      <li>The Groq API key stays on the server and is never sent to your browser.</li>
+    </ul>
+
+    <h2 id="stack">Built with</h2>
+    <p>Node.js and Express, pdf-parse for PDFs, Tesseract.js for OCR, the Groq API for optional AI suggestions, and plain HTML, CSS and JavaScript for this site. It has automated tests, and a Docker image that has been run locally.</p>
+
+    <h2 id="limits">Limitations</h2>
+    <ul>
+      <li>The score is a set of simple rules and does not predict reach, likes or clicks.</li>
+      <li>AI suggestions can be generic or wrong, and they vary from run to run.</li>
+      <li>OCR can misread text, especially in low-quality images.</li>
+      <li>Text extracted from PDFs can include a page marker such as "-- 1 of 1 --", which is counted as words.</li>
+      <li>Hashtags written in non-Latin scripts are not counted.</li>
+      <li>The file type check relies on the type the browser reports; file contents are not inspected.</li>
+    </ul>
+
+    <h2 id="source">Source code</h2>
+    <p>The code is on <a href="https://github.com/Nayira1205/social-media-content-analyzer" rel="noopener">GitHub</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <span>SocialPostLens · a student project</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/analyze.html">Analyze</a>
+      <a href="/about.html">About</a>
+      <a href="https://github.com/Nayira1205/social-media-content-analyzer" rel="noopener">Source code</a>
+    </nav>
+  </footer>
+</body>
+</html>
